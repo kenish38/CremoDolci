@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel CremoDolci</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/painel.css">
+</head>
+<body>
+<div class="app">
+  <aside class="lado" id="lado">
+    <a class="marca" href="index.html" data-logo aria-label="CremoDolci, ver site"></a>
+    <nav id="menu" aria-label="Painel"></nav>
+    <p>Demonstração com dados de exemplo</p>
+  </aside>
+  <div class="area">
+    <header class="barra-topo"><button class="btn leve peq" id="abrir-menu" aria-expanded="false" aria-controls="lado">Menu</button><h1 id="titulo"></h1><time class="num" id="relogio"></time></header>
+    <main id="vista"></main>
+  </div>
+</div>
+<dialog class="folha" id="janela"></dialog>
+<script src="js/art.js"></script><script src="js/data.js"></script><script src="js/painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CremoDolci | Gelato, açaí e sobremesas</title>
+<meta name="description" content="Monte sua casquinha, veja o cardápio e peça para entrega ou retirada na CremoDolci.">
+<meta name="theme-color" content="#ea5b06">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="#inicio" data-logo aria-label="CremoDolci, início"></a>
+  <nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#clube">Clube</a><a href="#visite">Visite</a></nav>
+  <button class="sacola" id="abrir-sacola"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 8a3.5 3.5 0 0 1 7 0"/></svg><span>Sacola</span><b class="num" id="qtd-sacola" hidden>0</b></button>
+</header>
+
+<main>
+<section class="abre" id="inicio">
+  <div class="abre-texto"><h1>Mais que gelato,<br>é uma experiência!</h1><p>Monte a sua casquinha: toque nos sabores.</p></div>
+  <div class="palco"><svg id="palco" viewBox="0 50 320 420" role="group" aria-label="Sua casquinha"></svg></div>
+  <div class="montar">
+    <div class="sabores" id="sabores" role="group" aria-label="Sabores"></div>
+    <p class="montar-lista" id="montar-lista" aria-live="polite"></p>
+    <button class="btn" id="montar-add"></button>
+  </div>
+  <svg class="derrete" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1200V28C1165 28 1165 62 1135 62S1105 30 1070 30S1030 96 998 96S965 34 925 34S885 58 855 58S825 26 780 26S735 82 702 82S668 32 625 32S585 52 555 52S525 24 480 24S440 104 405 104S370 30 325 30S285 64 252 64S220 28 175 28S135 80 102 80S70 26 0 26Z"/></svg>
+</section>
+
+<section class="faixa" aria-label="Atendimento">
+  <p id="situacao"></p><p>Entrega e retirada</p><button id="compartilhar">Compartilhar cardápio</button>
+</section>
+
+<section class="cardapio" id="cardapio">
+  <div class="cardapio-topo"><h2>Cardápio</h2><input class="entrada" id="busca" type="search" placeholder="Buscar, ex.: pistache" aria-label="Buscar produto por nome"></div>
+  <nav class="cats" id="cats" aria-label="Categorias"></nav>
+  <div id="lista"></div>
+</section>
+
+<section class="clube" id="clube">
+  <div class="clube-dentro">
+    <div class="clube-texto">
+      <h2>Clube CremoDolci</h2>
+      <p>Cada visita vale um carimbo. No terceiro já tem prêmio.</p>
+      <form id="inscricao">
+        <fieldset class="abas" aria-label="Como guardar o cartão"><button type="button" aria-pressed="true" data-modo="link">Cartão por link</button><button type="button" aria-pressed="false" data-modo="carteira">Carteira digital</button></fieldset>
+        <p class="modo" id="modo"></p>
+        <label class="campo">Nome<input name="nome" required autocomplete="off" value="Maria Silva" maxlength="28"></label>
+        <label class="campo">Telefone com DDD<input name="tel" inputmode="tel" required autocomplete="off" value="(00) 90000-0000"></label>
+        <button class="btn cheio">Entrar no Clube</button>
+      </form>
+      <div id="inscrito" hidden></div>
+    </div>
+    <div class="cartao" id="cartao">
+      <div class="cartao-topo"><span class="marca" data-logo></span><span>Nível 1</span></div>
+      <p class="cartao-nome" id="cartao-nome">Seu nome aqui</p>
+      <div class="carimbos" id="carimbos"></div>
+      <p class="cartao-info" id="cartao-info" aria-live="polite">Toque em um carimbo para ver o que ele guarda.</p>
+    </div>
+  </div>
+  <div class="pontos">
+    <div class="pontos-topo"><h3>Pedidos pelo site viram pontos</h3><p>Exemplo: R$ 1,00 = 1 ponto. Saldo de <strong class="num" id="saldo">320</strong> pontos.</p></div>
+    <ul id="recompensas"></ul>
+  </div>
+</section>
+</main>
+
+<footer class="visite" id="visite">
+  <div><h2>Vem tomar um gelato</h2><p>Endereço da loja, bairro e cidade<br>(00) 0000-0000 · @cremodolci</p></div>
+  <dl id="horarios"></dl>
+  <p class="nota">Demonstração visual com produtos, preços e contatos de exemplo. <a href="painel.html">Ver o painel da equipe</a></p>
+</footer>
+
+<dialog class="folha" id="produto" aria-labelledby="produto-nome"></dialog>
+<dialog class="gaveta" id="sacola" aria-label="Sacola"></dialog>
+<script src="js/art.js"></script><script src="js/data.js"></script><script src="js/site.js"></script>
+</body>
+</html>
