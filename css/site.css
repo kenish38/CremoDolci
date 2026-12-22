@@ -7,6 +7,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 .voa{position:fixed;z-index:80;overflow:visible;pointer-events:none}
 
 .topo{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:2rem;height:4.5rem;padding:0 var(--margem);color:var(--tinta-m);transition:color .5s,background .3s}
+.topo .marca{display:flex;align-items:center;gap:.35rem;font-size:clamp(1.35rem,5.6vw,1.75rem);font-weight:900}.topo .marca .arte{width:2.7rem;height:2.7rem;flex:none}
 .topo.solto{background:var(--creme);color:var(--vinho)}
 .topo nav{display:none;gap:2rem;margin-left:auto}.topo nav a{color:inherit;font-weight:700;text-decoration:none;background:linear-gradient(currentColor 0 0) 0 100%/0 3px no-repeat;padding-block:.3rem;transition:background-size .3s}.topo nav a:hover{background-size:100% 3px}
 .sacola{position:relative;margin-left:auto;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:#fff;color:var(--tinta)}
@@ -17,7 +18,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 .mundo{grid-template-columns:minmax(0,1fr)}.mundo>*{position:relative}.mundo>.onda{position:absolute;inset:0}
 .nome{text-align:center;font-weight:900;letter-spacing:-.03em;line-height:.95;white-space:nowrap;font-size:min(calc(108vw/var(--n)),26svh);user-select:none}
 .letra{display:inline-block;overflow:clip;overflow-clip-margin:.02em;padding:.12em .06em .1em;margin:-.12em -.075em -.1em}.letra b{display:inline-block;font-weight:inherit}
-.palco{min-height:0;display:grid;place-items:center;margin-top:-1.5svh;container-type:size}
+.palco{min-height:0;display:grid;place-items:center;margin-top:.4svh;container-type:size}
 .casquinha{--w:min(56cqh,60cqw);width:var(--w);height:100%;display:grid;justify-items:center;align-content:center;transform:translate(calc(var(--mx,0)*-26px),calc(var(--my,0)*-18px)) rotate(calc(var(--mx,0)*7deg));transition:transform .5s ease-out}
 .bolas{position:relative;z-index:1;width:var(--w);aspect-ratio:1.222;display:grid}.bolas .arte{grid-area:1/1;width:100%;height:100%;overflow:visible;transform-origin:50% 90%}
 .cone{width:calc(var(--w)*.8);margin-top:calc(var(--w)*-.2)}
@@ -27,7 +28,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 @keyframes boiar{from{transform:translateY(-9px) rotate(-7deg)}to{transform:translateY(11px) rotate(8deg)}}
 .fala{text-align:center;padding:.6rem var(--margem) .9rem;display:grid;justify-items:center;gap:.8rem}
 .fala p{font-size:1.2rem;font-weight:650;line-height:1.35;min-height:2.7em;display:grid;align-items:center;max-width:19em;text-wrap:balance}
-.fala-botoes{display:flex;gap:.6rem}.fala-botoes .btn{padding-inline:1.35rem;white-space:nowrap}.fala .btn{background:var(--tinta-m)}.fala .btn:hover{background:var(--tinta)}.fala .btn.claro{background:rgb(255 255 255/.6);color:var(--tinta-m)}.fala .btn.claro:hover{background:#fff}.casquinha{cursor:pointer}
+.fala-botoes{display:flex;gap:.5rem}.fala-botoes .btn{padding-inline:clamp(.8rem,3.6vw,1.35rem);font-size:clamp(.98rem,4.2vw,1.12rem);white-space:nowrap}.fala .btn{background:var(--tinta-m)}.fala .btn:hover{background:var(--tinta)}.fala .btn.claro{background:rgb(255 255 255/.6);color:var(--tinta-m)}.fala .btn.claro:hover{background:#fff}.casquinha{cursor:pointer}
 .escolha{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:0 var(--margem)}
 .sabores{min-width:0;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;margin-left:calc(var(--margem)*-1);padding:.7rem 0 .2rem var(--margem);position:relative}
 .sabores button{flex:none;width:4.7rem;display:grid;justify-items:center;gap:.15rem;font-weight:700;font-size:.9rem;padding:.2rem 0 .3rem;border-radius:1.2rem;transition:background .3s}
@@ -141,6 +142,7 @@ dialog.gaveta[open]{display:flex;flex-direction:column;animation:entrar .45s var
 .visite{position:relative;z-index:2;overflow:hidden;background:#ffa9bd;color:#5e0726;padding:3.5rem var(--margem) 6.5rem;display:grid;gap:2rem;align-items:center}
 .visite-arte{width:15rem;margin:auto}.visite h2{color:#5e0726;font-size:clamp(2.6rem,8vw,5.5rem);margin-bottom:1rem}.visite p{font-size:1.1rem;font-weight:550}.visite .btn{margin-top:1.3rem;background:#5e0726}
 .visite dl{display:grid;grid-template-columns:auto auto;gap:.35rem 2rem;justify-content:start;font-weight:550}.visite .hoje{font-weight:850}
+.visite .assina{grid-column:1/-1;text-align:center;font:900 clamp(2.4rem,11vw,11rem)/1 var(--display);letter-spacing:-.05em;white-space:nowrap}
 .visite .nota{font-size:1rem}.nota a{color:inherit}
 
 @media(min-width:44rem){

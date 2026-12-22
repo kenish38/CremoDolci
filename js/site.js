@@ -15,40 +15,42 @@ const meio = el => { const r = el.getBoundingClientRect(); return [r.left + r.wi
 
 /* ---------- Abertura: cada sabor tem o seu mundo ---------- */
 const mundo = $('#inicio'), LUGARES = [[9, 4, 1.1, -18], [78, 6, .8, 24], [88, 46, 1.25, -12], [20, 38, .8, 30], [71, 66, .75, 60], [27, 74, .7, -40]];
-let vez = -1, tocando = !calmo, relogio;
+/* a marca abre o site e volta a cada rodada de sabores */
+const MARCA = { id: 'morango', nome: 'CremoDolci', bg: '#ffb14d', tinta: '#6b1500', ings: ['morango', 'pistache', 'choco', 'limao', 'manga', 'acai'], frase: 'Gelato, açaí e sobremesas.' };
+let vez = null, tocando = !calmo, relogio;
 $('#sabores').innerHTML = SABORES.map((s, i) => `<button data-i="${i}" aria-pressed="false">${sabor(s.id)}<span>${s.nome}</span></button>`).join('');
 function mostrar(i, de) {
-  if (i === vez) return; const s = SABORES[i], primeira = vez < 0; vez = i;
+  if (i === vez) return; const s = i < 0 ? MARCA : SABORES[i], primeira = vez === null; vez = i;
   const caixa = mundo.getBoundingClientRect(), [x, y] = de ? meio(de) : [caixa.left + caixa.width / 2, caixa.top + caixa.height * .55], onda = $('#onda');
   mundo.style.setProperty('--tinta-m', s.tinta); $('#topo').style.setProperty('--tinta-m', s.tinta); $('meta[name=theme-color]').content = s.bg;
   onda.style.background = s.bg;
   anima(onda, [{ clipPath: `circle(0px at ${x - caixa.left}px ${y - caixa.top}px)` }, { clipPath: `circle(${Math.hypot(caixa.width, caixa.height)}px at ${x - caixa.left}px ${y - caixa.top}px)` }], { duration: primeira ? 1 : 900, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { if (vez === i) mundo.style.background = s.bg; };
   const nome = $('#nome'); mundo.style.setProperty('--n', Math.max(6.2, s.nome.length));
-  nome.innerHTML = `<span class="sr">Gelato de ${s.nome}</span>` + [...s.nome].map(l => `<span class="letra" aria-hidden="true"><b>${l}</b></span>`).join('');
+  nome.innerHTML = `<span class="sr">${i < 0 ? '' : 'Gelato de '}${s.nome}</span>` + [...s.nome].map(l => `<span class="letra" aria-hidden="true"><b>${l}</b></span>`).join('');
   $$('b', nome).forEach((l, k) => anima(l, [{ transform: 'translateY(115%) rotate(14deg)' }, { transform: 'none' }], { duration: 700, delay: 120 + k * 45, easing: 'cubic-bezier(.2,1.5,.4,1)' }));
   $$('#bolas .arte').forEach(v => anima(v, [{ transform: 'none' }, { transform: `translate(${i % 2 ? 90 : -90}%,-60%) rotate(${i % 2 ? 60 : -60}deg) scale(.4)`, opacity: 0 }], { duration: 380, easing: 'ease-in' }).onfinish = () => v.remove());
   $('#bolas').insertAdjacentHTML('beforeend', sabor(s.id));
   anima($('#bolas').lastElementChild, [{ transform: 'translateY(-90vh) scale(.85,1.2)', easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none', offset: .55 }, { transform: 'translateY(5%) scale(1.14,.8)', offset: .68 }, { transform: 'translateY(-3%) scale(.95,1.07)', offset: .84 }, { transform: 'none' }], { duration: 850, delay: 120 });
   anima($('.cone'), [{ transform: 'none', offset: 0 }, { transform: 'none', offset: .5 }, { transform: 'translateY(5%) scale(1.03,.96)', offset: .68 }, { transform: 'none' }], { duration: 850, delay: 120 });
-  $('#ings').innerHTML = LUGARES.map(([a, b, e, r], k) => `<div class="ing" style="left:${a}%;top:${b}%;--e:${e};--p:${(k % 3 + 1) * 9}"><div class="boia" style="--r:${r}deg;animation-delay:${-k * 1.3}s">${arte('i_' + s.ing)}</div></div>`).join('');
+  $('#ings').innerHTML = LUGARES.map(([a, b, e, r], k) => `<div class="ing" style="left:${a}%;top:${b}%;--e:${e};--p:${(k % 3 + 1) * 9}"><div class="boia" style="--r:${r}deg;animation-delay:${-k * 1.3}s">${arte('i_' + (s.ings ? s.ings[k] : s.ing))}</div></div>`).join('');
   $$('.ing').forEach((g, k) => anima(g, [{ transform: `translate(${(45 - LUGARES[k][0]) * 3}px,${(45 - LUGARES[k][1]) * 3}px) scale(0) rotate(-160deg)` }, { transform: 'none' }], { duration: 900, delay: 480 + k * 50, easing: 'cubic-bezier(.2,1.4,.4,1)' }));
   $('#frase').textContent = s.frase; anima($('#frase'), [{ opacity: 0, transform: 'translateY(1rem)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 350 });
-  $('#quero').textContent = 'Quero esse';
+  $('#quero').textContent = i < 0 ? 'Quero um gelato' : 'Quero esse';
   $$('#sabores button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  const b = $$('#sabores button')[i]; $('#sabores').scrollTo({ left: b.offsetLeft - $('#sabores').clientWidth / 2 + b.offsetWidth / 2, behavior: primeira ? 'auto' : 'smooth' });
+  const b = $$('#sabores button')[Math.max(0, i)]; $('#sabores').scrollTo({ left: b.offsetLeft - $('#sabores').clientWidth / 2 + b.offsetWidth / 2, behavior: primeira ? 'auto' : 'smooth' });
 }
 function tocar(on) {
   tocando = on; clearInterval(relogio); $('#pausa').classList.toggle('parado', !on); $('#pausa').setAttribute('aria-label', on ? 'Pausar troca automática' : 'Trocar sabores sozinho');
-  if (on) relogio = setInterval(() => { if (!document.hidden && scrollY < innerHeight * .5 && !$('dialog[open]')) mostrar((vez + 1) % SABORES.length); }, 4800);
+  if (on) relogio = setInterval(() => { if (!document.hidden && scrollY < innerHeight * .5 && !$('dialog[open]')) mostrar(vez === SABORES.length - 1 ? -1 : vez + 1); }, 4800);
 }
-mostrar(0); tocar(tocando);
+mostrar(-1); tocar(tocando);
 $('#sabores').onclick = e => { const b = e.target.closest('button'); if (b) { tocar(false); mostrar(+b.dataset.i, b); } };
 $('#pausa').onclick = () => tocar(!tocando);
 $('.casquinha').onclick = () => $('#quero').click();
 mundo.addEventListener('pointerdown', e => { if (tocando && !e.target.closest('#pausa')) tocar(false); });
-$('#quero').onclick = () => { tocar(false); abrirProduto(PRODUTOS[0], SABORES[vez].nome); };
+$('#quero').onclick = () => { tocar(false); abrirProduto(PRODUTOS[0], SABORES[vez]?.nome); };
 let toque; mundo.addEventListener('pointerdown', e => toque = e.target.closest('.sabores') ? null : [e.clientX, e.clientY]);
-mundo.addEventListener('pointerup', e => { if (!toque) return; const d = e.clientX - toque[0]; if (Math.abs(d) > 55 && Math.abs(d) > Math.abs(e.clientY - toque[1])) { tocar(false); mostrar((vez + (d < 0 ? 1 : SABORES.length - 1)) % SABORES.length); } });
+mundo.addEventListener('pointerup', e => { if (!toque) return; const d = e.clientX - toque[0]; if (Math.abs(d) > 55 && Math.abs(d) > Math.abs(e.clientY - toque[1])) { tocar(false); mostrar(d < 0 ? (vez + 1) % SABORES.length : vez > 0 ? vez - 1 : SABORES.length - 1); } });
 if (!calmo) mundo.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { $('#palco').style.setProperty('--mx', e.clientX / innerWidth - .5); $('#palco').style.setProperty('--my', e.clientY / innerHeight - .5); } });
 const rolou = () => $('#topo').classList.toggle('solto', $('.corpo').getBoundingClientRect().top < 74);
 addEventListener('scroll', rolou, { passive: true }); rolou();
