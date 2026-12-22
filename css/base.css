@@ -52,7 +52,7 @@ dialog.saindo{animation:descer .22s ease-in forwards!important}
 .fechar{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--branco);font-size:1.5rem;line-height:1;color:var(--tinta);flex:none}
 .fechar:hover{background:var(--laranja-claro)}
 
-.aviso{position:fixed;left:50%;bottom:1.25rem;z-index:99;width:max-content;max-width:calc(100vw - 2rem);padding:.8rem 1.3rem;border-radius:2rem;background:var(--tinta);color:#fff;font-weight:600;translate:-50% 0;border:0;margin:0;inset-block-start:auto;right:auto}
+.aviso{position:fixed;left:50%;top:5rem;bottom:auto;z-index:99;width:max-content;max-width:calc(100vw - 2rem);padding:.8rem 1.3rem;border-radius:2rem;background:var(--tinta);color:#fff;font-weight:600;translate:-50% 0;border:0;margin:0;right:auto}
 .aviso:popover-open{animation:subir .35s var(--mola)}
 
 @keyframes aparecer{from{opacity:0}}

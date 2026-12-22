@@ -44,6 +44,8 @@ function tocar(on) {
 mostrar(0); tocar(tocando);
 $('#sabores').onclick = e => { const b = e.target.closest('button'); if (b) { tocar(false); mostrar(+b.dataset.i, b); } };
 $('#pausa').onclick = () => tocar(!tocando);
+$('.casquinha').onclick = () => $('#quero').click();
+mundo.addEventListener('pointerdown', e => { if (tocando && !e.target.closest('#pausa')) tocar(false); });
 $('#quero').onclick = () => { tocar(false); abrirProduto(PRODUTOS[0], SABORES[vez].nome); };
 let toque; mundo.addEventListener('pointerdown', e => toque = e.target.closest('.sabores') ? null : [e.clientX, e.clientY]);
 mundo.addEventListener('pointerup', e => { if (!toque) return; const d = e.clientX - toque[0]; if (Math.abs(d) > 55 && Math.abs(d) > Math.abs(e.clientY - toque[1])) { tocar(false); mostrar((vez + (d < 0 ? 1 : SABORES.length - 1)) % SABORES.length); } });
@@ -62,15 +64,30 @@ $('#compartilhar').onclick = async () => {
 };
 
 /* ---------- Cardápio ---------- */
+const limpa = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), junta = s => limpa(s).replace(/[^a-z0-9]/g, '');
+const APELIDOS = { gelatos: 'sorvete sorvetes gelato casquinha cone bola pote', acai: 'acai tigela', tacas: 'sobremesa sundae taca bolo doce sorvete', shakes: 'milkshake shake batido', picoles: 'picole palito sorvete' };
+const palheiro = p => `${p.nome} ${APELIDOS[p.cat]} ${p.grupos.some(g => g.startsWith('sabor')) ? SABORES.map(s => s.nome).join(' ') : ''}`;
+function distancia(a, b) {
+  let l = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(l[j] + 1, n[j - 1] + 1, l[j - 1] + (a[i - 1] !== b[j - 1])); l = n; }
+  return l[b.length];
+}
+/* primeiro procura igual; se não achar, aceita erro de digitação */
+function procurar(q) {
+  if (!junta(q)) return PRODUTOS;
+  const igual = PRODUTOS.filter(p => junta(palheiro(p)).includes(junta(q))); if (igual.length) return igual;
+  const ts = limpa(q).split(/[^a-z0-9]+/).filter(t => t.length > 2);
+  return ts.length ? PRODUTOS.filter(p => { const ps = limpa(palheiro(p)).split(/[^a-z0-9]+/); return ts.every(t => ps.some(w => distancia(t, w) <= (t.length > 6 ? 2 : t.length > 3 ? 1 : 0))); }) : [];
+}
 const cats = [...CATEGORIAS].sort((a, b) => a.posicao - b.posicao);
 let olheiro;
 $('#cats').innerHTML = cats.map(c => `<a href="#cat-${c.id}" style="--f:${c.fundo}">${foto(c)}<span>${c.nome}</span></a>`).join('');
 function listar(q = '') {
-  const limpa = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), t = limpa(q.trim());
-  $('#lista').innerHTML = cats.map(c => {
-    const ps = PRODUTOS.filter(p => p.cat === c.id && limpa(p.nome).includes(t));
+  const t = q.trim(), achados = procurar(q), direto = c => t && achados.some(p => p.cat === c.id && junta(p.nome).includes(junta(t))) ? 0 : 1;
+  $('#lista').innerHTML = [...cats].sort((a, b) => direto(a) - direto(b)).map(c => {
+    const ps = achados.filter(p => p.cat === c.id);
     return ps.length ? `<section class="cat" id="cat-${c.id}"><h3>${c.nome}</h3><ul class="produtos n${Math.min(ps.length, 3)}">${ps.map(p => `<li class="prod ${p.pausa ? 'fora' : ''}" style="--f:${p.fundo}"><div class="prod-foto">${foto(p)}</div><div class="prod-texto"><h4><button data-ver="${p.id}" ${p.pausa ? 'disabled' : ''}>${p.nome}</button></h4><p>${p.desc}</p><strong class="num">${p.pausa ? 'Volta amanhã' : reais(p.preco)}</strong></div>${p.pausa ? '' : `<button class="mais" data-${p.grupos.length ? 'ver' : 'add'}="${p.id}" aria-label="Adicionar ${p.nome}"></button>`}</li>`).join('')}</ul></section>` : '';
-  }).join('') || `<p class="vazio">Hoje não tem “${esc(q)}”. Que tal outro?</p>`;
+  }).join('') || `<p class="vazio">Hoje não tem “${esc(q)}”. Que tal outro?<br><button class="btn" data-tudo>Ver o cardápio todo</button></p>`;
   $('#cats').hidden = !!t;
   olheiro?.disconnect();
   olheiro = new IntersectionObserver(es => es.forEach(e => {
@@ -80,9 +97,10 @@ function listar(q = '') {
   $$('.cat').forEach(s => olheiro.observe(s));
 }
 listar();
-$('#busca').oninput = e => listar(e.target.value);
+$('#busca').oninput = e => { listar(e.target.value); const y = e.target.getBoundingClientRect().top; if (y > 160) scrollBy({ top: y - 90 }); };
 $('#lista').onclick = e => {
   const v = e.target.closest('[data-ver]'), a = e.target.closest('[data-add]'), acha = id => PRODUTOS.find(p => p.id == id);
+  if (e.target.closest('[data-tudo]')) { $('#busca').value = ''; listar(); }
   if (v) abrirProduto(acha(v.dataset.ver));
   if (a) { const p = acha(a.dataset.add); por({ nome: p.nome, extra: '', preco: p.preco, img: p.img, fundo: p.fundo, qtd: 1 }); voar($('.arte', a.closest('.prod'))); a.classList.add('foi'); setTimeout(() => a.classList.remove('foi'), 1200); }
 };
@@ -132,14 +150,24 @@ function abrirProduto(p, ja) {
       setTimeout(() => fecharDialogo(d), 750);
     }
   };
-  atualizar(); d.showModal(); d.scrollTop = 0;
+  atualizar(); abrir(d); d.scrollTop = 0;
 }
 
 /* ---------- Sacola e checkout ---------- */
-const itens = []; const TAXA = 7, DESLOC = 2;
-const ped = { etapa: 'itens', modo: 'Delivery', pag: 'Pix', copiado: false, nome: 'Maria Silva', tel: '(00) 90000-0000', end: 'Rua de Exemplo, 123', bairro: 'Centro' };
+let itens = []; try { itens = JSON.parse(sessionStorage.sacola || '[]'); } catch { /* sem armazenamento, a sacola vive só nesta página */ }
+/* o botão voltar do celular fecha a janela, em vez de sair do site */
+function abrir(d) { d.showModal(); try { history.pushState({ janela: 1 }, ''); } catch { /* segue sem histórico */ } }
+$$('dialog').forEach(d => d.addEventListener('close', () => { if (history.state?.janela) history.back(); }));
+addEventListener('popstate', () => {
+  const d = $('dialog[open]:not(.saindo)'); if (!d) return;
+  const antes = { dados: 'itens', pix: 'dados' }[ped.etapa];
+  if (d.id === 'sacola' && antes) { ped.etapa = antes; desenharSacola(); history.pushState({ janela: 1 }, ''); } else fecharDialogo(d);
+});
+const irCardapio = () => setTimeout(() => $('#cardapio').scrollIntoView(), 300);
+const TAXA = 7, DESLOC = 2;
+const ped = { etapa: 'itens', modo: 'Delivery', pag: '', copiado: false, nome: 'Maria Silva', tel: '(00) 90000-0000', end: 'Rua de Exemplo, 123', bairro: 'Centro' };
 let pontos = 320;
-function contar() { const n = itens.reduce((s, i) => s + i.qtd, 0), b = $('#qtd-sacola'); b.textContent = n; b.hidden = !n; const v = $('#ver-sacola'); v.hidden = !n; v.innerHTML = `<span>Ver sacola</span><span class="num">${n} ${n === 1 ? 'item' : 'itens'}, ${reais(sub())}</span>`; }
+function contar() { try { sessionStorage.sacola = JSON.stringify(itens); } catch { /* idem */ } const n = itens.reduce((s, i) => s + i.qtd, 0), b = $('#qtd-sacola'); b.textContent = n; b.hidden = !n; const v = $('#ver-sacola'); v.hidden = !n; v.innerHTML = `<span>Finalizar pedido</span><span class="num">${n} ${n === 1 ? 'item' : 'itens'}, ${reais(sub())}</span>`; }
 function por(item) {
   const igual = itens.find(i => i.nome === item.nome && i.extra === item.extra);
   igual ? igual.qtd += item.qtd : itens.push(item);
@@ -155,13 +183,13 @@ function desenharSacola(parado) {
   const d = $('#sacola'); let titulo = 'Sua sacola', corpo, pe = '', volta = '';
   if (ped.etapa === 'itens') {
     corpo = itens.length ? itens.map((i, n) => `<div class="item"><div class="item-arte" style="--f:${i.fundo}">${foto(i)}</div><div><b>${i.nome}</b><small>${i.extra}</small><span class="num">${reais(i.preco * i.qtd)}</span></div><div class="passo"><button data-n="${n}" data-v="-1" aria-label="Tirar um ${i.nome}">−</button><b class="num">${i.qtd}</b><button data-n="${n}" data-v="1" aria-label="Mais um ${i.nome}">+</button></div></div>`).join('')
-      : `<div class="fim" style="display:grid;gap:1rem">${foto({ img: 'picole1' })}<h3>Tá vazia ainda</h3><p>Um picolé já resolve.</p><button class="btn" data-fechar>Ver cardápio</button></div>`;
+      : `<div class="fim" style="display:grid;gap:1rem">${foto({ img: 'picole1' })}<h3>Tá vazia ainda</h3><p>Um picolé já resolve.</p><button class="btn" data-fechar data-cardapio>Ver cardápio</button></div>`;
     if (itens.length) pe = `<div class="conta num"><div class="total"><span>Produtos</span><span>${reais(sub())}</span></div></div><button class="btn cheio" data-ir="dados">Continuar</button>`;
   } else if (ped.etapa === 'dados') {
-    titulo = 'Levamos aí?'; volta = 'itens';
-    const c = (k, r) => `<label class="campo">${r}<input data-k="${k}" autocomplete="off" value="${esc(ped[k])}"></label>`;
-    corpo = `<div class="abas">${['Delivery', 'Retirada'].map(m => `<button data-modo="${m}" aria-pressed="${ped.modo === m}">${m}</button>`).join('')}</div>${c('nome', 'Nome')}${c('tel', 'Telefone')}${ped.modo === 'Delivery' ? c('end', 'Endereço') + c('bairro', 'Bairro') + `<fieldset class="pagar"><legend>Pagamento</legend>${['Pix', 'Dinheiro', 'Crédito', 'Débito'].map(m => `<button data-pag="${m}" aria-pressed="${ped.pag === m}">${m}</button>`).join('')}</fieldset>` : '<p>Você paga no balcão quando vier buscar.</p>'}`;
-    pe = conta() + `<button class="btn cheio" data-ir="${ped.modo === 'Delivery' && ped.pag === 'Pix' ? 'pix' : 'fim'}">${ped.modo === 'Delivery' && ped.pag === 'Pix' ? 'Ir para o Pix' : 'Revisar e enviar'}</button>`;
+    titulo = 'Seus dados'; volta = 'itens';
+    const c = (k, r) => `<label class="campo">${r}<input data-k="${k}" autocomplete="off" ${k === 'tel' ? 'inputmode="tel"' : ''} value="${esc(ped[k])}"></label>`;
+    corpo = `<div class="abas">${['Delivery', 'Retirada'].map(m => `<button data-modo="${m}" aria-pressed="${ped.modo === m}">${m === 'Delivery' ? 'Receber em casa' : 'Buscar na loja'}</button>`).join('')}</div>${c('nome', 'Nome')}${c('tel', 'Telefone')}${ped.modo === 'Delivery' ? c('end', 'Endereço') + c('bairro', 'Bairro') + `<fieldset class="pagar"><legend>Como vai pagar?</legend>${['Pix', 'Dinheiro', 'Crédito', 'Débito'].map(m => `<button data-pag="${m}" aria-pressed="${ped.pag === m}">${m}</button>`).join('')}</fieldset>` : '<p>Você paga no balcão quando vier buscar.</p>'}`;
+    pe = conta() + `<button class="btn cheio" data-ir="${ped.modo === 'Delivery' && ped.pag === 'Pix' ? 'pix' : 'fim'}">${ped.modo === 'Delivery' && ped.pag === 'Pix' ? 'Ir para o Pix' : ped.modo === 'Delivery' && !ped.pag ? 'Continuar' : 'Enviar pedido'}</button>`;
   } else if (ped.etapa === 'pix') {
     titulo = 'Pagar com Pix'; volta = 'dados';
     corpo = `<p>Copie a chave, pague no app do seu banco e volte para confirmar pelo WhatsApp.</p><div class="pix ${ped.copiado ? 'copiado' : ''}"><span>Chave Pix de exemplo</span><code>chave-de-exemplo</code><button class="btn ${ped.copiado ? 'feito' : ''}" data-copiar>${ped.copiado ? 'Chave copiada' : 'Copiar chave'}</button></div>`;
@@ -173,19 +201,26 @@ function desenharSacola(parado) {
   }
   d.innerHTML = `<div class="gav-topo">${volta ? `<button class="fechar" data-ir="${volta}" aria-label="Voltar">‹</button>` : ''}<h2>${titulo}</h2><button class="fechar" data-fechar aria-label="Fechar">×</button></div><div class="gav-corpo" ${parado ? 'style="animation:none"' : ''}>${corpo}</div>${pe ? `<div class="gav-pe">${pe}</div>` : ''}`;
 }
-$$('[data-sacola]').forEach(b => b.onclick = () => { if (ped.etapa === 'fim') ped.etapa = 'itens'; desenharSacola(); $('#sacola').showModal(); });
+$$('[data-sacola]').forEach(b => b.onclick = () => { if (ped.etapa === 'fim') ped.etapa = 'itens'; desenharSacola(); abrir($('#sacola')); });
 $('#sacola').addEventListener('input', e => { if (e.target.dataset.k) ped[e.target.dataset.k] = e.target.value; });
 $('#sacola').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return; const x = b.dataset;
+  const b = e.target.closest('button'); if (!b) return; const x = b.dataset; if ('cardapio' in x) irCardapio();
   if (x.n) { const i = itens[x.n]; i.qtd += +x.v; if (!i.qtd) itens.splice(x.n, 1); contar(); desenharSacola(true); }
   else if (x.modo) { ped.modo = x.modo; desenharSacola(true); }
   else if (x.pag) { ped.pag = x.pag; desenharSacola(true); }
   else if ('copiar' in x) { try { await navigator.clipboard.writeText('chave-de-exemplo'); } catch { /* demonstração segue sem a área de transferência */ } ped.copiado = true; desenharSacola(true); }
   else if (x.ir) {
-    if ((x.ir === 'fim' || x.ir === 'pix')) { const vazio = $$('[data-k]', $('#sacola')).find(i => !i.value.trim()); if (vazio) { vazio.focus(); return avisar('Preencha este campo para continuar'); } }
+    if ((x.ir === 'fim' || x.ir === 'pix')) { const S = $('#sacola'), textos = { nome: 'Falta o seu nome', end: 'Falta a rua e o número', bairro: 'Falta o bairro', tel: 'Digite o telefone com DDD, só números' };
+      $$('.erro', S).forEach(e => e.remove()); $$('[aria-invalid]', S).forEach(e => e.removeAttribute('aria-invalid'));
+      const ruim = $$('[data-k]', S).find(i => !i.value.trim() || (i.dataset.k === 'tel' && ![10, 11].includes(i.value.replace(/\D/g, '').length)));
+      if (ruim) { ruim.setAttribute('aria-invalid', 'true'); ruim.insertAdjacentHTML('afterend', `<span class="erro" role="alert">${textos[ruim.dataset.k]}</span>`); ruim.focus(); return ruim.closest('.campo').scrollIntoView({ block: 'center' }); }
+      if (ped.modo === 'Delivery' && !ped.pag) { const f = $('.pagar', S); f.insertAdjacentHTML('beforeend', '<span class="erro" role="alert">Escolha uma forma de pagamento</span>'); return f.scrollIntoView({ block: 'center' }); }
+      }
     ped.etapa = x.ir; desenharSacola();
-  } else if ('novo' in x) { itens.length = 0; ped.copiado = false; ped.etapa = 'itens'; contar(); fecharDialogo($('#sacola')); }
+  } else if ('novo' in x) { itens.length = 0; ped.copiado = false; ped.etapa = 'itens'; contar(); fecharDialogo($('#sacola')); irCardapio(); }
 });
+
+contar();
 
 /* ---------- Clube ---------- */
 let modoCartao = 'link', membro = false;

@@ -27,7 +27,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 @keyframes boiar{from{transform:translateY(-9px) rotate(-7deg)}to{transform:translateY(11px) rotate(8deg)}}
 .fala{text-align:center;padding:.6rem var(--margem) .9rem;display:grid;justify-items:center;gap:.8rem}
 .fala p{font-size:1.2rem;font-weight:650;line-height:1.35;min-height:2.7em;display:grid;align-items:center;max-width:19em;text-wrap:balance}
-.fala .btn{background:var(--tinta-m)}.fala .btn:hover{background:var(--tinta)}
+.fala-botoes{display:flex;gap:.6rem}.fala-botoes .btn{padding-inline:1.35rem;white-space:nowrap}.fala .btn{background:var(--tinta-m)}.fala .btn:hover{background:var(--tinta)}.fala .btn.claro{background:rgb(255 255 255/.6);color:var(--tinta-m)}.fala .btn.claro:hover{background:#fff}.casquinha{cursor:pointer}
 .escolha{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:0 var(--margem)}
 .sabores{min-width:0;display:flex;gap:.3rem;overflow-x:auto;scrollbar-width:none;margin-left:calc(var(--margem)*-1);padding:.7rem 0 .2rem var(--margem);position:relative}
 .sabores button{flex:none;width:4.7rem;display:grid;justify-items:center;gap:.15rem;font-weight:700;font-size:.9rem;padding:.2rem 0 .3rem;border-radius:1.2rem;transition:background .3s}
@@ -64,7 +64,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 .mais:hover{background:var(--laranja-forte);transform:scale(1.12)}.mais:hover::before{rotate:90deg}.mais:active{transform:scale(.9)}
 .mais.foi{background:var(--verde)}.mais.foi::before{width:.5rem;height:1rem;background:none;border:solid;border-width:0 3px 3px 0;rotate:45deg;translate:0 -.1rem}
 .fora{background:#efe6e2}.fora .prod-foto .arte{filter:grayscale(1);opacity:.5}.fora button{cursor:not-allowed}
-.vazio{padding:4rem 0;text-align:center;font-size:1.25rem;font-weight:650}
+.vazio .btn{margin-top:1.2rem}.vazio{padding:4rem 0;text-align:center;font-size:1.25rem;font-weight:650}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
   .prod{animation:chegar linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
   .prod-foto{animation:pular linear both;animation-timeline:view();animation-range:entry 20% cover 38%}
@@ -108,6 +108,7 @@ dialog.gaveta[open]{display:flex;flex-direction:column;animation:entrar .45s var
 .item{display:grid;grid-template-columns:5rem 1fr auto;gap:.9rem;align-items:center}
 .item-arte{height:5rem;border-radius:1.3rem;background:var(--f);padding:.35rem}.item-arte .arte{width:100%;height:100%;overflow:visible}
 .item b{line-height:1.25}.item small{display:block;color:var(--tinta-2);font-size:.95rem;line-height:1.3}.item .passo button{width:2.5rem}
+.erro{color:#a80f3c;font-weight:650;font-size:1rem}.campo input[aria-invalid=true]{border:2px solid #a80f3c}.pagar .erro{grid-column:1/-1}
 .pagar{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.pagar legend{font-weight:600;font-size:.95rem;margin-bottom:.4rem}
 .pix{display:grid;gap:.7rem;padding:1.4rem;border-radius:1.6rem;background:#ffdf7e;transition:background .4s}.pix.copiado{background:#cfe67a}.pix code{font:700 1.1rem var(--texto);overflow-wrap:anywhere}
 .fim{text-align:center;justify-items:center;padding-top:1.5rem}.fim .arte{height:15rem;animation:cair .8s both}.fim h3{font-size:1.6rem;color:var(--vinho)}
