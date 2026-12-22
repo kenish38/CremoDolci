@@ -1,5 +1,5 @@
 :root{--margem:clamp(1.1rem,4.5vw,4.5rem)}
-html{scroll-padding-top:4.6rem}
+html{scroll-padding-top:4.6rem;overflow-x:clip}
 body{overflow-x:clip}
 h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 .btn.grande{min-height:3.5rem;padding-inline:2rem;font-size:1.12rem}
