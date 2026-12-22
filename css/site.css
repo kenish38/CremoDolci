@@ -11,6 +11,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 .topo.solto{background:var(--creme);color:var(--vinho)}
 .topo nav{display:none;gap:2rem;margin-left:auto}.topo nav a{color:inherit;font-weight:700;text-decoration:none;background:linear-gradient(currentColor 0 0) 0 100%/0 3px no-repeat;padding-block:.3rem;transition:background-size .3s}.topo nav a:hover{background-size:100% 3px}
 .sacola{position:relative;margin-left:auto;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:#fff;color:var(--tinta)}
+.sacola span{display:none}
 .sacola b{position:absolute;top:-.3rem;right:-.3rem;min-width:1.5rem;padding:0 .35rem;border-radius:1rem;background:var(--laranja-forte);color:#fff;font:700 .9rem/1.5rem var(--texto);text-align:center}
 
 /* abertura */
@@ -93,7 +94,7 @@ h1,h2,h3{letter-spacing:-.045em;font-weight:800;line-height:1.02}
 .com-foto button{display:grid;justify-items:center;gap:.2rem;padding:.6rem .1rem .5rem;border-radius:1.3rem;font-size:.93rem}
 .com-foto .arte{width:3.6rem;height:3rem;overflow:visible;transition:transform .35s var(--mola)}.com-foto button:hover .arte{transform:translateY(-4px)}.com-foto [aria-pressed=true] .arte{transform:scale(1.2) translateY(-5px)}
 .det-pe{position:sticky;bottom:0;display:flex;gap:.8rem;padding:1rem 1.4rem calc(1rem + env(safe-area-inset-bottom));background:var(--bege)}
-.det-pe .btn,.gav-pe .btn{flex:1;min-height:3.3rem;font-size:1.05rem}.det-pe .btn[disabled],.gav-pe .btn[disabled]{background:#f0dac2;color:#6b4636}
+.det-pe .btn,.gav-pe .btn{flex:1;min-height:3.3rem;font-size:1.05rem}.det-pe .btn.espera,.gav-pe .btn[disabled]{background:#f0dac2;color:#6b4636}
 .passo{display:flex;align-items:center;background:#fff;border-radius:2rem;box-shadow:inset 0 0 0 1.5px var(--bege-forte)}
 .passo button{width:2.75rem;height:2.75rem;font-size:1.4rem;font-weight:700;color:var(--laranja-forte)}.passo b{min-width:1.2rem;text-align:center}
 
@@ -160,5 +161,9 @@ dialog.gaveta[open]{display:flex;flex-direction:column;animation:entrar .45s var
   .sabores{overflow:visible;gap:.6rem;margin:0;padding:.4rem 0 0}.sabores button{width:5.6rem;font-size:.95rem}.sabores .arte{width:4.2rem;height:3.5rem}
   .clube-dentro{grid-template-columns:.85fr 1.15fr;gap:clamp(3rem,7vw,7rem)}
   .visite{grid-template-columns:1fr 1.3fr auto;column-gap:4rem;padding-bottom:2rem}.visite-arte{width:min(24vw,21rem)}.nota{grid-column:1/-1}
-  .ver-sacola{display:none}
+  .sacola{display:flex;align-items:center;gap:.55rem;width:auto;padding:0 1.4rem 0 1.15rem;border-radius:2rem;font-weight:700}.sacola span{display:inline}
+  .topo.solto .sacola{box-shadow:inset 0 0 0 2px var(--bege-forte)}.topo .sacola.cheia{background:var(--laranja-forte);color:#fff;box-shadow:none}.sacola.cheia b{position:static;background:#fff;color:var(--laranja-forte)}
+  .ver-sacola{left:auto;right:var(--margem);bottom:1.6rem;gap:2.2rem;min-height:4.3rem;padding:0 1.8rem;font-size:1.15rem}.ver-sacola:hover{background:#a83404}
+  .com-sacola .escolha{justify-content:flex-start;padding-right:calc(var(--margem) + 25rem)}.com-sacola .sabores{overflow-x:auto}
 }
+@media(min-width:60rem) and (max-width:80rem){.ing:nth-child(6){display:none}}

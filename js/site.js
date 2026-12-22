@@ -107,9 +107,14 @@ $('#lista').onclick = e => {
   if (a) { const p = acha(a.dataset.add); por({ nome: p.nome, extra: '', preco: p.preco, img: p.img, fundo: p.fundo, qtd: 1 }); voar($('.arte', a.closest('.prod'))); a.classList.add('foi'); setTimeout(() => a.classList.remove('foi'), 1200); }
 };
 
+/* depois de adicionar, a barra pula para mostrar onde o pedido foi parar */
+function chamarSacola() {
+  const v = $('#ver-sacola'); granulado(...meio(v), 26);
+  anima(v, [{ transform: 'none' }, { transform: 'translateY(-22px) scale(1.08)' }, { transform: 'none' }, { transform: 'translateY(-9px) scale(1.03)' }, { transform: 'none' }], { duration: 900, easing: 'ease-out' });
+}
 /* a foto do produto pula para a sacola */
 function voar(img) {
-  const alvo = $('#ver-sacola').offsetParent !== null || getComputedStyle($('#ver-sacola')).display !== 'none' ? $('#ver-sacola') : $('.sacola'), a = img.getBoundingClientRect(), [x, y] = meio(alvo);
+  const alvo = $('#ver-sacola'), a = img.getBoundingClientRect(), [x, y] = meio(alvo);
   granulado(...meio(img)); if (calmo) return;
   const c = img.cloneNode(true); c.setAttribute('class', 'arte voa'); c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; document.body.append(c);
   const dx = x - a.left - a.width / 2, dy = y - a.top - a.height / 2;
@@ -133,7 +138,7 @@ function abrirProduto(p, ja) {
       if (n < G.min) falta = G.nome.toLowerCase();
     });
     $('.passo b', d).textContent = qtd;
-    const b = $('.det-pe .btn', d); b.disabled = !!falta;
+    const b = $('.det-pe .btn', d); b.classList.toggle('espera', !!falta);
     b.textContent = falta ? `Escolha ${falta === 'sabor' ? 'o sabor' : 'os sabores'}` : `Adicionar · ${reais((p.preco + escolhas().reduce((s, o) => s + o.preco, 0)) * qtd)}`;
   };
   d.onclick = e => {
@@ -144,12 +149,17 @@ function abrirProduto(p, ja) {
       if (s.has(j)) s.delete(j); else { if (s.size >= G.max) { if (G.max > 1) return avisar(`O limite aqui é ${G.max}. Tire um para trocar.`); s.clear(); } s.add(j); if (G.nome.startsWith('Sabor')) { const cor = SABORES[j].bg; $('.det-arte', d).style.setProperty('--f', cor); anima($('.det-arte .arte', d), [{ transform: 'none' }, { transform: 'translateY(-14px) rotate(-7deg) scale(1.06)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' }); } }
       atualizar();
     } else if (q) { qtd = Math.max(1, qtd + +q.dataset.q); atualizar(); }
+    else if (e.target.closest('.det-pe .espera')) {
+      const g = $$('.grupo', d).find((_, i) => esc_[i].size < GRUPOS[p.grupos[i]].min);
+      g.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' });
+      $$('.opcoes button', g).forEach((b, i) => anima(b, [{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.06)' }, { transform: 'none' }], { duration: 420, delay: 200 + i * 55, easing: 'ease-out' }));
+    }
     else if (e.target.closest('.det-pe .btn')) {
       pronto = true;
       por({ nome: p.nome, extra: escolhas().map(x => x.nome).join(', '), preco: p.preco + escolhas().reduce((s, x) => s + x.preco, 0), img: p.img, fundo: p.fundo, qtd });
       granulado(...meio($('.det-arte .arte', d)));
       e.target.classList.add('feito'); e.target.textContent = 'Já é seu!';
-      setTimeout(() => fecharDialogo(d), 750);
+      setTimeout(() => { fecharDialogo(d); setTimeout(chamarSacola, 260); }, 750);
     }
   };
   atualizar(); abrir(d); d.scrollTop = 0;
@@ -169,7 +179,7 @@ const irCardapio = () => setTimeout(() => $('#cardapio').scrollIntoView(), 300);
 const TAXA = 7, DESLOC = 2;
 const ped = { etapa: 'itens', modo: 'Delivery', pag: '', copiado: false, nome: 'Maria Silva', tel: '(00) 90000-0000', end: 'Rua de Exemplo, 123', bairro: 'Centro' };
 let pontos = 320;
-function contar() { try { sessionStorage.sacola = JSON.stringify(itens); } catch { /* idem */ } const n = itens.reduce((s, i) => s + i.qtd, 0), b = $('#qtd-sacola'); b.textContent = n; b.hidden = !n; const v = $('#ver-sacola'); v.hidden = !n; v.innerHTML = `<span>Finalizar pedido</span><span class="num">${n} ${n === 1 ? 'item' : 'itens'}, ${reais(sub())}</span>`; }
+function contar() { try { sessionStorage.sacola = JSON.stringify(itens); } catch { /* idem */ } const n = itens.reduce((s, i) => s + i.qtd, 0), b = $('#qtd-sacola'); b.textContent = n; b.hidden = !n; const v = $('#ver-sacola'); v.hidden = !n; document.body.classList.toggle('com-sacola', !!n); $('.sacola').classList.toggle('cheia', !!n); v.innerHTML = `<span>Finalizar pedido</span><span class="num">${n} ${n === 1 ? 'item' : 'itens'}, ${reais(sub())}</span>`; }
 function por(item) {
   const igual = itens.find(i => i.nome === item.nome && i.extra === item.extra);
   igual ? igual.qtd += item.qtd : itens.push(item);
